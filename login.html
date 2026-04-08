@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Role-Based Login - Smart Health System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: linear-gradient(135deg, #212746 0%, #764ba2 100%);
+            position: relative;
+            overflow: hidden;
+
+            background: url("loginbackground.jpg") no-repeat center center / cover;
+        }
+        body::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(171, 146, 146, 0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: move 20s linear infinite;
+        }
+        @keyframes move {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+        .main-container {
+            display: flex;
+            gap: 40px;
+            position: relative;
+            z-index: 1;
+            flex-wrap: wrap;
+            justify-content: center;
+            padding: 20px;
+        }
+        .role-selector {
+            width: 350px;
+            background: rgba(76, 39, 73, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+        .role-selector h1 {
+            color: #ffffff;
+            font-size: 26px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .role-selector h1 i {
+            color: #ffffff;
+        }
+        .role-selector p {
+            color: #718096;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        .role-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .role-btn {
+            padding: 20px;
+            border: 2px solid #e2e8f0;
+            background: white;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 16px;
+            font-weight: 600;
+            color: #2d3748;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+        .role-btn:hover {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.05);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+        }
+        .role-btn i {
+            font-size: 20px;
+        }
+        .role-btn.patient-btn:hover { border-color: #48bb78; color: #22543d; }
+        .role-btn.patient-btn:hover i { color: #48bb78; }
+        
+        .role-btn.caretaker-btn:hover { border-color: #ed8936; color: #7c2d12; }
+        .role-btn.caretaker-btn:hover i { color: #ed8936; }
+        
+        .role-btn.family-btn:hover { border-color: #9f7aea; color: #44337a; }
+        .role-btn.family-btn:hover i { color: #9f7aea; }
+        
+        .login-container {
+            width: 420px;
+            background: rgba(76, 39, 73, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            transition: transform 0.3s ease;
+            display: none;
+        }
+        .login-container.active {
+            display: block;
+        }
+        .back-btn {
+            color: #f9faff;
+            cursor: pointer;
+            font-size: 14px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.3s ease;
+        }
+        .back-btn:hover {
+            color: #f1eef4;
+        }
+        h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #ebebc7;
+            font-size: 24px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+        h2 i {
+            color: #ebebc7;
+        }
+        .role-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            background: #edf2f7;
+            color: #2d3748;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+        label {
+            font-size: 14px;
+            margin-bottom: 8px;
+            display: block;
+            color: #ebebc7;
+            font-weight: 500;
+        }
+        input, select {
+            width: 100%;
+            padding: 14px 16px;
+            margin-bottom: 20px;
+            border-radius: 12px;
+            border: 2px solid #d0d5dc;
+            font-size: 15px;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.3s ease;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: #8b96c6;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #030820 0%, #ebebc7 100%);
+            border: none;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 12px;
+            cursor: pointer;
+            margin-bottom: 16px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 16px rgba(134, 139, 161, 0.4);
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 24px rgba(102, 126, 234, 0.5);
+        }
+        button:active {
+            transform: translateY(0);
+        }
+        .signup {
+            text-align: center;
+            font-size: 14px;
+            color: #d3d9e2;
+        }
+        .signup a {
+            color:#ebebc7;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .signup a:hover {
+            color: #764ba2;
+            text-decoration: underline;
+        }
+        .error-message {
+            color: #e53e3e;
+            background: #fed7d7;
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+        .success-message {
+            color: #dee9e4;
+            background: #91986d;
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+
+<div class="main-container">
+    <!-- Role Selector -->
+    <div class="role-selector" id="roleSelector">
+        <h1><i class="fas fa-users"></i> Select Your Role</h1>
+        <p>Choose your account type to continue</p>
+        
+        <div class="role-buttons">
+            <button class="role-btn patient-btn" onclick="selectRole('Patient')">
+                <i class="fas fa-user-circle"></i>
+                <span>Patient/User</span>
+            </button>
+            <button class="role-btn caretaker-btn" onclick="selectRole('Caretaker')">
+                <i class="fas fa-heartbeat"></i>
+                <span>Caretaker</span>
+            </button>
+            <button class="role-btn family-btn" onclick="selectRole('Family Member')">
+                <i class="fas fa-users"></i>
+                <span>Family Member</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Patient Login Form -->
+    <div class="login-container active" id="patientLogin">
+        <div class="back-btn" onclick="goBack()">
+            <i class="fas fa-arrow-left"></i> Back to Role Selection
+        </div>
+        <div class="role-badge" style="background: #c6f6d5; color: #22543d;">
+            <i class="fas fa-user-circle"></i> Patient/User Login
+        </div>
+        <h2><i class="fas fa-sign-in-alt"></i> Login</h2>
+        
+        <form onsubmit="handleLogin(event, 'Patient')">
+            <label for="patientEmail">Email</label>
+            <input type="email" id="patientEmail" placeholder="Enter your email" required>
+            
+            <label for="patientPassword">Password</label>
+            <input type="password" id="patientPassword" placeholder="Enter your password" required>
+            
+            <button type="submit" id="patientLoginBtn">
+                <span id="patientLoginBtnText">Login as Patient</span>
+            </button>
+            
+            <div id="patientMessage" style="margin-top: 12px; text-align: center; font-size: 13px;"></div>
+        </form>
+        
+        <div class="signup">
+            Don't have an account? <a href="signup.html">Sign up here</a>
+        </div>
+    </div>
+
+    <!-- Caretaker Login Form -->
+    <div class="login-container" id="caretakerLogin">
+        <div class="back-btn" onclick="goBack()">
+            <i class="fas fa-arrow-left"></i> Back to Role Selection
+        </div>
+        <div class="role-badge" style="background: #fed7d7; color: #7c2d12;">
+            <i class="fas fa-heartbeat"></i> Caretaker Login
+        </div>
+        <h2><i class="fas fa-sign-in-alt"></i> Login</h2>
+        
+        <form onsubmit="handleLogin(event, 'Caretaker')">
+            <label for="caretakerEmail">Email</label>
+            <input type="email" id="caretakerEmail" placeholder="Enter your email" required>
+            
+            <label for="caretakerPassword">Password</label>
+            <input type="password" id="caretakerPassword" placeholder="Enter your password" required>
+            
+            <button type="submit" id="caretakerLoginBtn">
+                <span id="caretakerLoginBtnText">Login as Caretaker</span>
+            </button>
+            
+            <div id="caretakerMessage" style="margin-top: 12px; text-align: center; font-size: 13px;"></div>
+        </form>
+        
+        <div class="signup">
+            Don't have an account? <a href="signup.html">Sign up here</a>
+        </div>
+    </div>
+
+    <!-- Family Member Login Form -->
+    <div class="login-container" id="familyLogin">
+        <div class="back-btn" onclick="goBack()">
+            <i class="fas fa-arrow-left"></i> Back to Role Selection
+        </div>
+        <div class="role-badge" style="background: #e6fffa; color: #234e52;">
+            <i class="fas fa-users"></i> Family Member Login
+        </div>
+        <h2><i class="fas fa-sign-in-alt"></i> Login</h2>
+        
+        <form onsubmit="handleLogin(event, 'Family Member')">
+            <label for="familyEmail">Email</label>
+            <input type="email" id="familyEmail" placeholder="Enter your email" required>
+            
+            <label for="familyPassword">Password</label>
+            <input type="password" id="familyPassword" placeholder="Enter your password" required>
+            
+            <button type="submit" id="familyLoginBtn">
+                <span id="familyLoginBtnText">Login as Family Member</span>
+            </button>
+            
+            <div id="familyMessage" style="margin-top: 12px; text-align: center; font-size: 13px;"></div>
+        </form>
+        
+        <div class="signup">
+            Don't have an account? <a href="signup.html">Sign up here</a>
+        </div>
+    </div>
+</div>
+
+<script>
+function selectRole(role) {
+    document.getElementById('roleSelector').style.display = 'none';
+    document.getElementById('patientLogin').classList.remove('active');
+    document.getElementById('caretakerLogin').classList.remove('active');
+    document.getElementById('familyLogin').classList.remove('active');
+    
+    if (role === 'Patient') {
+        document.getElementById('patientLogin').classList.add('active');
+    } else if (role === 'Caretaker') {
+        document.getElementById('caretakerLogin').classList.add('active');
+    } else if (role === 'Family Member') {
+        document.getElementById('familyLogin').classList.add('active');
+    }
+}
+
+function goBack() {
+    document.getElementById('roleSelector').style.display = 'block';
+    document.getElementById('patientLogin').classList.remove('active');
+    document.getElementById('caretakerLogin').classList.remove('active');
+    document.getElementById('familyLogin').classList.remove('active');
+    
+    // Clear all forms
+    document.getElementById('patientEmail').value = '';
+    document.getElementById('patientPassword').value = '';
+    document.getElementById('caretakerEmail').value = '';
+    document.getElementById('caretakerPassword').value = '';
+    document.getElementById('familyEmail').value = '';
+    document.getElementById('familyPassword').value = '';
+    
+    // Clear messages
+    document.getElementById('patientMessage').innerHTML = '';
+    document.getElementById('patientMessage').className = '';
+    document.getElementById('caretakerMessage').innerHTML = '';
+    document.getElementById('caretakerMessage').className = '';
+    document.getElementById('familyMessage').innerHTML = '';
+    document.getElementById('familyMessage').className = '';
+}
+
+async function handleLogin(event, role) {
+    event.preventDefault();
+    
+    let email, password, messageDiv, submitBtn, btnText;
+    
+    if (role === 'Patient') {
+        email = document.getElementById('patientEmail').value.trim();
+        password = document.getElementById('patientPassword').value;
+        messageDiv = document.getElementById('patientMessage');
+        submitBtn = document.getElementById('patientLoginBtn');
+        btnText = document.getElementById('patientLoginBtnText');
+    } else if (role === 'Caretaker') {
+        email = document.getElementById('caretakerEmail').value.trim();
+        password = document.getElementById('caretakerPassword').value;
+        messageDiv = document.getElementById('caretakerMessage');
+        submitBtn = document.getElementById('caretakerLoginBtn');
+        btnText = document.getElementById('caretakerLoginBtnText');
+    } else if (role === 'Family Member') {
+        email = document.getElementById('familyEmail').value.trim();
+        password = document.getElementById('familyPassword').value;
+        messageDiv = document.getElementById('familyMessage');
+        submitBtn = document.getElementById('familyLoginBtn');
+        btnText = document.getElementById('familyLoginBtnText');
+    }
+    
+    // Clear previous messages
+    messageDiv.innerHTML = '';
+    messageDiv.className = '';
+    
+    // Disable button
+    submitBtn.disabled = true;
+    btnText.textContent = 'Logging in...';
+    
+    try {
+        const response = await fetch('http://localhost:3000/api/users/login', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ email, password, user_type: role })
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+            // Standardize role naming: convert "Patient" to "User" for database compatibility
+            let standardizedRole = role === "Patient" ? "User" : role;
+            
+            // Store user info in sessionStorage
+            sessionStorage.setItem('user', JSON.stringify(data.user));
+            sessionStorage.setItem('currentUser', JSON.stringify(data.user));
+            sessionStorage.setItem('userRole', role);
+            
+            // Show success message
+            messageDiv.className = 'success-message';
+            messageDiv.innerHTML = `✓ Welcome ${data.user.name}! Loading your dashboard...`;
+            
+            // Redirect to dashboard immediately
+            window.location.href = 'dashboard.html';
+        } else {
+            messageDiv.className = 'error-message';
+            messageDiv.innerHTML = '✗ ' + (data.error || 'Login failed. Please check your credentials.');
+            submitBtn.disabled = false;
+            btnText.textContent = `Login as ${role}`;
+        }
+    } catch (error) {
+        messageDiv.className = 'error-message';
+        messageDiv.innerHTML = '✗ Connection error. Please check if the server is running.';
+        submitBtn.disabled = false;
+        btnText.textContent = `Login as ${role}`;
+    }
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Health Monitoring Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  min-height: 100vh;
+  color: #2d3748;
+}
+
+header {
+  background: rgba(255, 255, 255, 0.95);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: #2d3748;
+  padding: 24px 32px;
+  text-align: center;
+  font-size: 32px;
+  font-weight: 700;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.container {
+  display: flex;
+  min-height: calc(100vh - 80px);
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+.sidebar {
+  width: 260px;
+  background: rgba(255, 255, 255, 0.95);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  padding: 24px;
+  box-shadow: 4px 0 20px rgba(0,0,0,0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sidebar div {
+  padding: 14px 18px;
+  border-radius: 12px;
+  cursor: pointer;
+  font-weight: 500;
+  color: #4a5568;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sidebar div:hover {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  transform: translateX(4px);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+.sidebar div i {
+  width: 20px;
+  text-align: center;
+}
+
+.main-content {
+  flex: 1;
+  padding: 32px;
+  overflow-y: auto;
+}
+
+/* Center specific pages within main content */
+#healthRecordsView,
+#familyMemberView {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.card {
+  background: rgba(255, 255, 255, 0.95);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-radius: 20px;
+  padding: 28px;
+  margin-bottom: 24px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.15);
+}
+.card-header {
+  display: flex;
+  justify-content: space-between; /* pushes button to right */
+  align-items: center;
+}
+
+.dashboard-back-btn {
+  padding: 8px 14px;
+  background: transparent;
+  border: 2px solid #667eea;
+  color: #667eea;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.dashboard-back-btn:hover {
+  background: #667eea;
+  color: white;
+}
+
+
+.notification-card {
+  background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(240, 245, 255, 0.95) 100%);
+  border-left: 4px solid #667eea;
+}
+
+.card h2 {
+  margin-top: 0;
+  margin-bottom: 20px;
+  font-size: 24px;
+  font-weight: 600;
+  color: #2d3748;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.status-buttons {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.status-buttons button {
+  flex: 1;
+  padding: 12px 16px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  cursor: pointer;
+  font-weight: 500;
+  font-size: 14px;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+}
+
+.status-buttons button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+}
+
+.status-buttons button:active {
+  transform: translateY(0);
+}
+
+/* Enhanced Calendar styles */
+.calendar-container {
+  background: rgba(255, 255, 255, 0.98);
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+}
+
+.calendar-title {
+  margin-bottom: 0 !important;
+}
+
+.calendar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 2px solid #e2e8f0;
+}
+
+.calendar-nav {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.calendar-nav button {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border: none;
+  color: white;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+}
+
+.calendar-nav button:hover {
+  transform: scale(1.1);
+  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+}
+
+.calendar-month-year {
+  font-size: 22px;
+  font-weight: 600;
+  color: #2d3748;
+}
+
+.calendar-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.calendar-weekday {
+  text-align: center;
+  font-weight: 600;
+  font-size: 13px;
+  color: #718096;
+  padding: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 10px;
+}
+
+.day {
+  aspect-ratio: 1;
+  padding: 12px;
+  text-align: center;
+  border-radius: 12px;
+  cursor: pointer;
+  background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+  border: 2px solid transparent;
+  transition: all 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-weight: 500;
+  color: #4a5568;
+  position: relative;
+  overflow: hidden;
+}
+
+.day::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.day:hover::before {
+  opacity: 1;
+}
+
+.day:hover {
+  transform: translateY(-2px);
+  border-color: #667eea;
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+  z-index: 1;
+}
+
+.day.other-month {
+  opacity: 0.4;
+  background: #f7fafc;
+}
+
+.day.today {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  font-weight: 600;
+  box-shadow: 0 4px 16px rgba(102, 126, 234, 0.4);
+  border-color: #667eea;
+}
+
+.day.today::before {
+  opacity: 0;
+}
+
+.day.taken {
+  background: linear-gradient(135deg, #48bb78 0%, #38a169 100%) !important;
+  color: white !important;
+  font-weight: 600;
+  box-shadow: 0 4px 16px rgba(72, 187, 120, 0.4);
+  border-color: #48bb78;
+}
+
+.day.taken::after {
+  content: '✓';
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.day.taken::before {
+  opacity: 0;
+}
+
+.day.not-taken {
+  background: linear-gradient(135deg, #f56565 0%, #e53e3e 100%) !important;
+  color: white !important;
+  font-weight: 600;
+  box-shadow: 0 4px 16px rgba(245, 101, 101, 0.4);
+  border-color: #f56565;
+}
+
+.day.not-taken::after {
+  content: '✗';
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.day.not-taken::before {
+  opacity: 0;
+}
+
+.calendar-legend {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 2px solid #e2e8f0;
+  flex-wrap: wrap;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #4a5568;
+}
+
+.legend-color {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+}
+
+.legend-today {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.legend-taken {
+  background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+}
+
+.legend-missed {
+  background: linear-gradient(135deg, #f56565 0%, #e53e3e 100%);
+}
+
+/* Medicine Analysis Styles */
+.medicine-analysis {
+  margin-top: 30px;
+  padding: 20px;
+  background: #f8f9fa;
+  border-radius: 12px;
+  border: 2px solid #e2e8f0;
+}
+
+.medicine-analysis h3 {
+  margin: 0 0 20px 0;
+  color: #2d3748;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.compliance-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.medicine-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.medicine-item {
+  background: white;
+  padding: 16px;
+  border-radius: 8px;
+  border-left: 4px solid #667eea;
+}
+
+.medicine-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.medicine-name {
+  font-weight: 600;
+  color: #2d3748;
+  font-size: 14px;
+}
+
+.medicine-percentage {
+  font-size: 16px;
+}
+
+.medicine-bar {
+  width: 100%;
+  height: 8px;
+  background: #e2e8f0;
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.medicine-bar-fill {
+  height: 100%;
+  transition: width 0.3s ease;
+}
+
+.medicine-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  font-size: 12px;
+  color: #4a5568;
+}
+
+.stat {
+  padding: 4px 8px;
+  background: #f0f4f8;
+  border-radius: 4px;
+  text-align: center;
+}
+
+.medicine-overall {
+  background: white;
+  padding: 16px;
+  border-radius: 8px;
+  margin-top: 12px;
+}
+
+/* Chart */
+.health-chart {
+  max-width: 400px;
+  max-height: 320px;
+  margin: 20px auto;
+  display: none;
+}
+
+/* Form styles */
+label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 500;
+  color: #4a5568;
+  font-size: 14px;
+}
+
+input, select {
+  width: 100%;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  border-radius: 10px;
+  border: 2px solid #e2e8f0;
+  font-size: 14px;
+  transition: all 0.3s ease;
+  font-family: 'Inter', sans-serif;
+}
+
+input:focus, select:focus {
+  outline: none;
+  border-color: #667eea;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+button[onclick*="save"] {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 500;
+  font-size: 14px;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+}
+
+button[onclick*="save"]:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+}
+
+#appointmentsList p {
+  padding: 12px;
+  background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+  border-radius: 10px;
+  margin-bottom: 12px;
+  border-left: 4px solid #667eea;
+  transition: all 0.3s ease;
+}
+
+#appointmentsList p:hover {
+  transform: translateX(4px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+
+/* Reminder Form Styles */
+.reminder-submit-btn {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: none;
+  padding: 14px 28px;
+  border-radius: 12px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 16px;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 16px rgba(102, 126, 234, 0.4);
+  width: 100%;
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.reminder-submit-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 24px rgba(102, 126, 234, 0.5);
+}
+
+.reminder-submit-btn:active {
+  transform: translateY(0);
+}
+
+.reminder-item {
+  background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 16px;
+  border-left: 4px solid #667eea;
+  transition: all 0.3s ease;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.reminder-item:hover {
+  transform: translateX(4px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.reminder-info {
+  flex: 1;
+}
+
+.reminder-info h3 {
+  margin: 0 0 8px 0;
+  color: #2d3748;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.reminder-info p {
+  margin: 4px 0;
+  color: #718096;
+  font-size: 14px;
+}
+
+.reminder-info .reminder-time {
+  color: #667eea;
+  font-weight: 600;
+}
+
+.reminder-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.delete-reminder-btn {
+  background: linear-gradient(135deg, #f56565 0%, #e53e3e 100%);
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(245, 101, 101, 0.3);
+}
+
+.delete-reminder-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(245, 101, 101, 0.4);
+}
+
+.sidebar div.active {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+.test-notification-btn {
+  background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(72, 187, 120, 0.3);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.test-notification-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(72, 187, 120, 0.4);
+}
+
+.dashboard-back-btn {
+  margin-bottom: 16px;
+  padding: 10px 18px;
+  background: rgba(102, 126, 234, 0.08);
+  color: #667eea;
+  border: 1px solid #667eea;
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Record Tabs */
+.record-tabs {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 24px;
+  border-bottom: 2px solid #e2e8f0;
+}
+
+.record-tab {
+  padding: 12px 24px;
+  background: transparent;
+  border: none;
+  border-bottom: 3px solid transparent;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 500;
+  color: #718096;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.record-tab:hover {
+  color: #667eea;
+}
+
+.record-tab.active {
+  color: #667eea;
+  border-bottom-color: #667eea;
+}
+
+.record-tab-content {
+  display: none;
+}
+
+.record-tab-content.active {
+  display: block;
+}
+
+textarea {
+  width: 100%;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  border-radius: 10px;
+  border: 2px solid #e2e8f0;
+  font-size: 14px;
+  transition: all 0.3s ease;
+  font-family: 'Inter', sans-serif;
+  resize: vertical;
+}
+
+textarea:focus {
+  outline: none;
+  border-color: #667eea;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+/* Caretaker and Family Member Cards */
+.caretaker-item, .family-item {
+  background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 16px;
+  border-left: 4px solid #667eea;
+  transition: all 0.3s ease;
+}
+
+.caretaker-item:hover, .family-item:hover {
+  transform: translateX(4px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.caretaker-item h3, .family-item h3 {
+  margin: 0 0 12px 0;
+  color: #2d3748;
+  font-size: 18px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.caretaker-item p, .family-item p {
+  margin: 6px 0;
+  color: #718096;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  margin-left: 8px;
+}
+
+.status-active {
+  background: #c6f6d5;
+  color: #22543d;
+}
+
+.status-inactive {
+  background: #fed7d7;
+  color: #742a2a;
+}
+
+/* Health Record Items */
+.record-item {
+  background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 16px;
+  border-left: 4px solid #667eea;
+  transition: all 0.3s ease;
+}
+
+.record-item:hover {
+  transform: translateX(4px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.record-item h4 {
+  margin: 0 0 12px 0;
+  color: #2d3748;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.record-item p {
+  margin: 6px 0;
+  color: #718096;
+  font-size: 14px;
+}
+
+.record-item .record-date {
+  color: #667eea;
+  font-weight: 600;
+}
+
+/* Timeline */
+.timeline-item {
+  position: relative;
+  padding: 20px 0 20px 40px;
+  border-left: 3px solid #e2e8f0;
+  margin-bottom: 20px;
+}
+
+.timeline-item::before {
+  content: '';
+  position: absolute;
+  left: -8px;
+  top: 24px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #667eea;
+  border: 3px solid white;
+  box-shadow: 0 0 0 3px #667eea;
+}
+
+.timeline-item:last-child {
+  border-left: none;
+}
+
+.timeline-date {
+  font-weight: 600;
+  color: #667eea;
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+
+.timeline-content {
+  background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+  border-radius: 10px;
+  padding: 16px;
+  margin-top: 8px;
+}
+
+.timeline-type {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.timeline-type.visit {
+  background: #bee3f8;
+  color: #2c5282;
+}
+
+.timeline-type.prescription {
+  background: #c6f6d5;
+  color: #22543d;
+}
+
+.timeline-type.test {
+  background: #fbd38d;
+  color: #744210;
+}
+
+/* Role-Based Views */
+.role-view {
+  width: 100%;
+}
+
+.motivation-card {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+}
+
+.motivation-card h2 {
+  color: white;
+}
+
+.motivation-card h2 i {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.motivation-text {
+  font-size: 18px;
+  line-height: 1.8;
+  font-style: italic;
+  text-align: center;
+  padding: 20px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  margin-top: 10px;
+}
+
+.motivation-text p {
+  margin: 0;
+  color: white;
+}
+
+/* Task Items */
+.task-item {
+  background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 12px;
+  border-left: 4px solid #667eea;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transition: all 0.3s ease;
+}
+
+.task-item:hover {
+  transform: translateX(4px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.task-item.completed {
+  opacity: 0.6;
+  border-left-color: #48bb78;
+}
+
+.task-item input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+}
+
+.task-item label {
+  flex: 1;
+  cursor: pointer;
+  margin: 0;
+  font-weight: 500;
+}
+
+/* Checklist Items */
+.checklist-item {
+  background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 12px;
+  border-left: 4px solid #48bb78;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.checklist-item.missed {
+  border-left-color: #e53e3e;
+}
+
+.checklist-item.pending {
+  border-left-color: #f6ad55;
+}
+
+.checklist-info {
+  flex: 1;
+}
+
+.checklist-info h4 {
+  margin: 0 0 6px 0;
+  color: #2d3748;
+  font-size: 16px;
+}
+
+.checklist-info p {
+  margin: 4px 0;
+  color: #718096;
+  font-size: 13px;
+}
+
+.checklist-action {
+  display: flex;
+  gap: 8px;
+}
+
+.checklist-btn {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.checklist-btn.taken {
+  background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+  color: white;
+}
+
+.checklist-btn.missed {
+  background: linear-gradient(135deg, #e53e3e 0%, #c53030 100%);
+  color: white;
+}
+
+/* Alert Items */
+.alert-item {
+  background: linear-gradient(135deg, #fff5f5 0%, #fed7d7 100%);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 12px;
+  border-left: 4px solid #e53e3e;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.alert-item.warning {
+  background: linear-gradient(135deg, #fffaf0 0%, #fbd38d 100%);
+  border-left-color: #f6ad55;
+}
+
+.alert-item.info {
+  background: linear-gradient(135deg, #ebf8ff 0%, #bee3f8 100%);
+  border-left-color: #4299e1;
+}
+
+.alert-icon {
+  font-size: 24px;
+  color: #e53e3e;
+}
+
+.alert-item.warning .alert-icon {
+  color: #f6ad55;
+}
+
+.alert-item.info .alert-icon {
+  color: #4299e1;
+}
+
+.alert-content {
+  flex: 1;
+}
+
+.alert-content h4 {
+  margin: 0 0 6px 0;
+  color: #2d3748;
+  font-size: 16px;
+}
+
+.alert-content p {
+  margin: 0;
+  color: #718096;
+  font-size: 14px;
+}
+
+/* Weekly Summary */
+.summary-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.summary-stat {
+  background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+  border-radius: 12px;
+  padding: 20px;
+  text-align: center;
+}
+
+.summary-stat h3 {
+  margin: 0 0 8px 0;
+  color: #667eea;
+  font-size: 32px;
+  font-weight: 700;
+}
+
+.summary-stat p {
+  margin: 0;
+  color: #718096;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.read-only-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  background: #e2e8f0;
+  color: #4a5568;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  margin-left: 12px;
+}
+
+/* Task Type Selector */
+.task-type-selector {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.task-type-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px;
+  border: 2px solid #e2e8f0;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-align: center;
+}
+
+.task-type-option:hover {
+  border-color: #667eea;
+  background: rgba(102, 126, 234, 0.05);
+}
+
+.task-type-option input[type="radio"] {
+  display: none;
+}
+
+.task-type-option input[type="radio"]:checked + span {
+  color: #667eea;
+  font-weight: 600;
+}
+
+.task-type-option input[type="radio"]:checked ~ .task-type-option {
+  border-color: #667eea;
+  background: rgba(102, 126, 234, 0.1);
+}
+
+.task-type-option:has(input[type="radio"]:checked) {
+  border-color: #667eea;
+  background: rgba(102, 126, 234, 0.1);
+}
+
+.task-type-option span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: #4a5568;
+  font-size: 14px;
+}
+
+.task-type-option span i {
+  font-size: 24px;
+  margin-bottom: 4px;
+}
+
+.time-selector {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.time-selector select {
+  flex: 1;
+}
+
+.time-selector input {
+  flex: 1;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 1; }
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(400px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slideOut {
+  from {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateX(400px);
+    opacity: 0;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div style="display: flex; justify-content: space-between; align-items: center; max-width: 1600px; margin: 0 auto;">
+    <span>Health Monitoring</span>
+    <div id="userInfo" style="font-size: 16px; font-weight: 500;">
+      <i class="fas fa-user-circle"></i> <span id="userName">Guest</span>
+      <button onclick="logout()" style="margin-left: 16px; padding: 6px 16px; background: rgba(245, 101, 101, 0.1); color: #e53e3e; border: 1px solid #e53e3e; border-radius: 8px; cursor: pointer; font-size: 13px;">
+        <i class="fas fa-sign-out-alt"></i> Logout
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div onclick="showDashboard()" id="dashboardBtn"><i class="fas fa-home"></i> Dashboard</div>
+    <div onclick="showCaretakerView()" id="caretakerBtn"><i class="fas fa-user-nurse"></i> Caretaker</div>
+    <div onclick="showFamilyMemberView()" id="familyMemberBtn"><i class="fas fa-users"></i> Family Member</div>
+    <div onclick="showReminderForm()" id="setReminderBtn"><i class="fas fa-bell"></i> Set Reminder</div>
+    <div onclick="showHealthRecordsView()" id="healthRecordsBtn"><i class="fas fa-file-medical"></i> Health Records</div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content" id="mainContent">
+
+    <!-- Default Dashboard View - Role-Based -->
+    <div id="dashboardView" style="display: block;">
+      <!-- Patient (User) View -->
+      <div id="patientView" class="role-view" style="display: none;">
+        <!-- Notifications Panel (hidden for Patient login request) -->
+        <div class="card notification-card" style="display: none;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+            <h2 style="margin: 0;"><i class="fas fa-bell"></i> Active Reminders</h2>
+            <span id="notificationStatus" style="font-size: 12px; padding: 6px 12px; background: #f0f4f8; border-radius: 12px; cursor: pointer;">⚠ Click to enable</span>
+          </div>
+          <div id="dashboardNotifications" style="max-height: 250px; overflow-y: auto;">
+            <p style="color: #a0aec0; text-align: center; padding: 12px; font-size: 14px;">No notifications yet</p>
+          </div>
+        </div>
+
+        <!-- Motivation Message -->
+        <div class="card motivation-card">
+          <h2><i class="fas fa-heart"></i> Daily Motivation</h2>
+          <div id="motivationMessage" class="motivation-text">
+            <p>"Every step forward, no matter how small, is progress. You're doing great!"</p>
+          </div>
+        </div>
+
+        <!-- Self-Input Health Status -->
+        <!-- <div class="card">
+          <h2><i class="fas fa-heartbeat"></i> My Health Status</h2>
+          <div class="status-buttons">
+            <button onclick="showDailyForm()">Daily</button>
+            <button onclick="showWeeklyForm()">Weekly</button>
+            <button onclick="showMonthlyForm()">Monthly</button>
+          </div>
+          <div id="healthForm"></div>
+          <canvas id="healthChart" class="health-chart"></canvas>
+        </div> -->
+
+        <!-- Appointments -->
+        <div class="card">
+          <h2><i class="fas fa-calendar-check"></i> My Appointments</h2>
+          <div id="appointmentsList">
+            <p>No upcoming appointments for now.</p>
+          </div>
+        </div>
+
+        <!-- Prescriptions (Patient Dashboard) -->
+        <div class="card">
+          <h2><i class="fas fa-file-prescription"></i> Recent Prescriptions</h2>
+          <div id="allPrescriptionsList">
+            <p style="color: #718096; text-align: center; padding: 20px;">Loading prescriptions...</p>
+          </div>
+        </div>
+
+        <!-- Test Reports (Patient Dashboard) -->
+        <div class="card">
+          <h2><i class="fas fa-flask"></i> Recent Test Reports</h2>
+          <div id="allTestReportsList">
+            <p style="color: #718096; text-align: center; padding: 20px;">Loading test reports...</p>
+          </div>
+        </div>
+
+        <!-- Medicine Calendar -->
+        <div class="card">
+          <div class="calendar-container">
+            <h2 class="calendar-title"><i class="fas fa-calendar-alt"></i> My Medicine Calendar</h2>
+            <div class="calendar-header">
+              <div class="calendar-nav">
+                <button id="prevMonth" title="Previous Month"><i class="fas fa-chevron-left"></i></button>
+                <div class="calendar-month-year" id="monthYear"></div>
+                <button id="nextMonth" title="Next Month"><i class="fas fa-chevron-right"></i></button>
+              </div>
+            </div>
+            <div class="calendar-weekdays">
+              <div class="calendar-weekday">Sun</div>
+              <div class="calendar-weekday">Mon</div>
+              <div class="calendar-weekday">Tue</div>
+              <div class="calendar-weekday">Wed</div>
+              <div class="calendar-weekday">Thu</div>
+              <div class="calendar-weekday">Fri</div>
+              <div class="calendar-weekday">Sat</div>
+            </div>
+            <div class="calendar" id="medicineCalendar"></div>
+            <div class="calendar-legend">
+              <div class="legend-item">
+                <div class="legend-color legend-today"></div>
+                <span>Today</span>
+              </div>
+              <div class="legend-item">
+                <div class="legend-color legend-taken"></div>
+                <span>Medicine Taken</span>
+              </div>
+              <div class="legend-item">
+                <div class="legend-color legend-missed"></div>
+                <span>Medicine Missed</span>
+              </div>
+            </div>
+          </div>
+        </div>
+         <div class="card">
+          <h2><i class="fas fa-file-prescription"></i> Recent Prescriptions</h2>
+          <div id="allPrescriptionsList">
+            <p style="color: #718096; text-align: center; padding: 20px;">Loading prescriptions...</p>
+          </div>
+        </div>
+      </div>
+       
+
+      <!-- Caretaker View -->
+      <div id="caretakerDashboardView" class="role-view" style="display: none;">
+        <!-- Daily Status Update -->
+        <div class="card">
+          <h2><i class="fas fa-clipboard-check"></i> Daily Status Report</h2>
+          <form id="caretakerStatusForm" onsubmit="handleCaretakerStatusSubmit(event)" style="display: grid; gap: 16px;">
+            
+            <!-- Attendance -->
+            <div>
+              <label><i class="fas fa-user-check"></i> Mark Attendance</label>
+              <div style="display: flex; gap: 12px; margin-top: 8px;">
+                <label style="flex: 1; display: flex; align-items: center; padding: 12px; border: 2px solid #e2e8f0; border-radius: 12px; cursor: pointer; transition: all 0.3s ease;">
+                  <input type="radio" name="attendance" value="yes" style="margin-right: 8px;"> Present Today
+                </label>
+                <label style="flex: 1; display: flex; align-items: center; padding: 12px; border: 2px solid #e2e8f0; border-radius: 12px; cursor: pointer; transition: all 0.3s ease;">
+                  <input type="radio" name="attendance" value="no" style="margin-right: 8px;"> Absent Today
+                </label>
+              </div>
+            </div>
+
+            <!-- Patient Health Status -->
+            <div>
+              <label for="healthStatus"><i class="fas fa-heart"></i> Patient Health Status</label>
+              <select id="healthStatus" name="healthStatus" style="width: 100%; padding: 10px; border: 2px solid #e2e8f0; border-radius: 12px; font-size: 14px;">
+                <option value="unknown">-- Select Health Status --</option>
+                <option value="good">✅ Good - Patient is healthy</option>
+                <option value="fair">⚠️ Fair - Some minor issues</option>
+                <option value="poor">🔴 Poor - Requires attention</option>
+              </select>
+            </div>
+
+            <!-- Task Completion -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+              <div>
+                <label for="tasksCompleted"><i class="fas fa-check"></i> Tasks Completed Today</label>
+                <input type="number" id="tasksCompleted" name="tasksCompleted" min="0" value="0" style="width: 100%; padding: 10px; border: 2px solid #e2e8f0; border-radius: 12px;">
+              </div>
+              <div>
+                <label for="tasksPending"><i class="fas fa-hourglass"></i> Tasks Pending</label>
+                <input type="number" id="tasksPending" name="tasksPending" min="0" value="0" style="width: 100%; padding: 10px; border: 2px solid #e2e8f0; border-radius: 12px;">
+              </div>
+            </div>
+
+            <!-- Notes -->
+            <div>
+              <label for="statusNotes"><i class="fas fa-sticky-note"></i> Additional Notes</label>
+              <textarea id="statusNotes" name="statusNotes" rows="3" placeholder="Any important notes or observations..." style="width: 100%; padding: 10px; border: 2px solid #e2e8f0; border-radius: 12px; font-size: 14px; resize: vertical;"></textarea>
+            </div>
+
+            <!-- Submit Button -->
+            <button type="submit" style="padding: 14px 24px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 12px; cursor: pointer; font-weight: 600; font-size: 15px; transition: all 0.3s ease;">
+              <i class="fas fa-save"></i> Save Daily Status
+            </button>
+          </form>
+        </div>
+
+        <!-- Today's Tasks -->
+        <div class="card">
+          <h2><i class="fas fa-tasks"></i> Today's Tasks</h2>
+          <div id="todaysTasks">
+            <p style="color: #718096; text-align: center; padding: 20px;">Loading tasks...</p>
+          </div>
+        </div>
+
+        <!-- Medicine Checklist -->
+        <div class="card">
+          <h2><i class="fas fa-check-square"></i> Medicine Checklist</h2>
+          <div id="medicineChecklist">
+            <p style="color: #718096; text-align: center; padding: 20px;">No medicines scheduled for today.</p>
+          </div>
+        </div>
+
+        <!-- Messages from Family Members -->
+        <!-- <div class="card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h2 style="margin: 0;"><i class="fas fa-envelope"></i> Messages from Family</h2>
+            <span id="unreadMessageCount" style="background: #e53e3e; color: white; padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: 600; display: none;">0</span>
+          </div>
+          <div id="caretakerMessages">
+            <p style="color: #718096; text-align: center; padding: 20px;">No messages yet.</p>
+          </div>
+        </div> -->
+
+        <!-- Alerts
+        <div class="card">
+          <h2><i class="fas fa-exclamation-triangle"></i> Alerts & Notifications</h2>
+          <div id="caretakerAlerts">
+            <p style="color: #718096; text-align: center; padding: 20px;">No alerts at the moment.</p>
+          </div>
+        </div> -->
+
+        <!-- Upcoming Appointments -->
+        <div class="card">
+          <h2><i class="fas fa-calendar-check"></i> Upcoming Appointments</h2>
+          <div id="caretakerAppointments">
+            <p>No upcoming appointments for now.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Family Member View (Read-Only) -->
+      <div id="familyDashboardView" class="role-view" style="display: none;">
+        <!-- Caretaker Activities Monitor (At Top) -->
+        <div class="card">
+          <h2><i class="fas fa-user-nurse"></i> Caretaker Activities & Status</h2>
+          <div id="caretakerActivities">
+            <p style="color: #718096; text-align: center; padding: 20px;">Loading caretaker activities...</p>
+          </div>
+        </div>
+
+        <!-- Upcoming Appointments -->
+        <div class="card">
+          <h2><i class="fas fa-calendar-check"></i> Upcoming Appointments</h2>
+          <div id="familyAppointments">
+            <p>No upcoming appointments for now.</p>
+          </div>
+        </div>
+
+        <!-- Medicine Calendar -->
+        <div class="card">
+          <div class="calendar-container">
+            <h2 class="calendar-title"><i class="fas fa-calendar-alt"></i> Medicine Calendar</h2>
+            <p style="color: #718096; font-size: 13px; margin: 0 0 16px 0;">Click on any date to mark if medicines were taken or missed. All updates are saved to the database.</p>
+            <div class="calendar-header">
+              <div class="calendar-nav">
+                <button id="prevMonthFamily" title="Previous Month"><i class="fas fa-chevron-left"></i></button>
+                <div class="calendar-month-year" id="monthYearFamily"></div>
+                <button id="nextMonthFamily" title="Next Month"><i class="fas fa-chevron-right"></i></button>
+              </div>
+            </div>
+            <div class="calendar-weekdays">
+              <div class="calendar-weekday">Sun</div>
+              <div class="calendar-weekday">Mon</div>
+              <div class="calendar-weekday">Tue</div>
+              <div class="calendar-weekday">Wed</div>
+              <div class="calendar-weekday">Thu</div>
+              <div class="calendar-weekday">Fri</div>
+              <div class="calendar-weekday">Sat</div>
+            </div>
+            <div class="calendar" id="medicineCalendarFamily"></div>
+            <div class="calendar-legend">
+              <div class="legend-item">
+                <div class="legend-color legend-today"></div>
+                <span>Today</span>
+              </div>
+              <div class="legend-item">
+                <div class="legend-color legend-taken"></div>
+                <span>Medicine Taken</span>
+              </div>
+              <div class="legend-item">
+                <div class="legend-color legend-missed"></div>
+                <span>Medicine Missed</span>
+              </div>
+            </div>
+
+            <!-- Medicine Analysis Section -->
+            <div class="medicine-analysis" id="medicineAnalysis">
+              <h3><i class="fas fa-chart-bar"></i> Medicine Compliance Analysis</h3>
+              <div id="medicineComplianceStats" class="compliance-stats">
+                <p class="loading">Loading analysis...</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Send Message to Caretaker -->
+        <div class="card">
+            <h2><i class="fas fa-envelope"></i> Send Message to Caretaker</h2>
+
+            <!-- Appoint Caretaker (Family Member) -->
+            <div style="margin-bottom:16px;">
+            <h3 style="margin:0 0 8px 0;font-size:16px;">Appoint Caretaker by Email</h3>
+            <form id="appointCaretakerForm" onsubmit="appointCaretakerByEmail(event)">
+              <label for="familyCaretakerEmail">Caretaker Email</label>
+              <input type="email" id="familyCaretakerEmail" placeholder="Enter caretaker's email address" required>
+                </button>
+              </form>
+            </div>
+
+            <form id="messageToCaretakerForm" onsubmit="sendMessageToCaretaker(event)">
+            <label for="caretakerSelect"><i class="fas fa-user-nurse"></i> Select Caretaker</label>
+            <select id="caretakerSelect" required>
+              <option value="">Select a caretaker...</option>
+            </select>
+            
+            <label for="messageText"><i class="fas fa-comment"></i> Message</label>
+            <textarea id="messageText" rows="4" placeholder="Type your message here..." required></textarea>
+            
+            <button type="submit" class="reminder-submit-btn">
+              <i class="fas fa-paper-plane"></i> Send Message
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reminder Form View -->
+    
+    <div id="reminderView" style="display: none;">
+     
+      <!-- Set Reminder Form -->
+      <div class="card">
+        
+    <!-- HEADER (IMPORTANT) -->
+    <div class="card-header">
+        <h2><i class="fas fa-bell"></i> Set Reminder</h2>
+        <button onclick="showDashboard()" class="dashboard-back-btn">
+          ← Back
+        </button>
+        </div>
+
+        <form id="reminderForm" onsubmit="handleTaskSubmit(event)">
+          <!-- Task Type -->
+          <label><i class="fas fa-tasks"></i> Task Type</label>
+          <div class="task-type-selector">
+            <label class="task-type-option">
+              <input type="radio" name="taskType" value="Medicine" checked required>
+              <span><i class="fas fa-pills"></i> Medicine</span>
+            </label>
+            <label class="task-type-option">
+              <input type="radio" name="taskType" value="Exercise">
+              <span><i class="fas fa-running"></i> Exercise</span>
+            </label>
+            <!-- <label class="task-type-option">
+              <input type="radio" name="taskType" value="Check BP">
+              <span><i class="fas fa-heartbeat"></i> Check BP</span>
+            </label> -->
+          </div>
+
+          <!-- Title/Name -->
+          <label for="taskTitle" id="titleLabel"><i class="fas fa-pills"></i> Medicine Name</label>
+          <input type="text" id="taskTitle" placeholder="Enter medicine name" required>
+
+          <!-- Time -->
+          <label for="taskTime"><i class="fas fa-clock"></i> Time</label>
+          <div class="time-selector">
+            <select id="timePeriod" onchange="updateTimeInput()">
+              <option value="morning">Morning</option>
+              <option value="evening">Evening</option>
+              <option value="custom">Custom Time</option>
+            </select>
+            <input type="time" id="taskTime" value="09:00" required>
+          </div>
+
+          <!-- Date -->
+          <label for="taskDate"><i class="fas fa-calendar"></i> Date</label>
+          <input type="date" id="taskDate" required>
+          <script>
+            // Set default date to today
+            document.addEventListener('DOMContentLoaded', () => {
+              const dateInput = document.getElementById('taskDate');
+              if (dateInput && !dateInput.value) {
+                const today = new Date().toISOString().split('T')[0];
+                dateInput.value = today;
+              }
+            });
+          </script>
+
+          <!-- Frequency -->
+          <label for="taskFrequency"><i class="fas fa-repeat"></i> Frequency</label>
+          <select id="taskFrequency" required>
+            <option value="daily">Daily</option>
+            <option value="weekly">Weekly</option>
+          </select>
+
+          <!-- Assigned To (Patient) - Optional for now -->
+          <!-- <label for="patientId"><i class="fas fa-user"></i> Assigned To (Optional)</label>
+          <select id="patientId">
+            <option value="">Self / Current Patient</option>
+          </select> -->
+
+          <button type="submit" class="reminder-submit-btn">
+            <i class="fas fa-check-circle"></i> Set Reminder
+          </button>
+         
+        </form>
+      </div>
+      </div>
+
+      <!-- Active Reminders List (removed from Set Reminder page) -->
+    </div>
+
+    <!-- Caretaker View -->
+    <div id="caretakerView" style="display: none;">
+      <!-- Add Caretaker Form -->
+      <div class="card">
+        <h2><i class="fas fa-user-plus"></i> Add Caretaker</h2>
+        <form id="caretakerForm" onsubmit="handleCaretakerSubmit(event)">
+          <label for="caretakerName"><i class="fas fa-user"></i> Name</label>
+          <input type="text" id="caretakerName" placeholder="Enter caretaker name" required>
+
+          <label for="caretakerRelation"><i class="fas fa-users"></i> Relation</label>
+          <select id="caretakerRelation" required>
+            <option value="">Select relation</option>
+            <option value="Nurse">Nurse</option>
+            <option value="Parent">Parent</option>
+            <option value="Guardian">Guardian</option>
+            <option value="Helper">Helper</option>
+            <option value="Other">Other</option>
+          </select>
+
+          <label for="caretakerPhone"><i class="fas fa-phone"></i> Phone Number</label>
+          <input type="tel" id="caretakerPhone" placeholder="Enter phone number" required>
+
+          <label for="caretakerEmail"><i class="fas fa-envelope"></i> Email (Optional)</label>
+          <input type="email" id="caretakerEmail" placeholder="Enter email address">
+
+          <button type="submit" class="reminder-submit-btn">
+            <i class="fas fa-check-circle"></i> Add Caretaker
+          </button>
+        </form>
+      </div>
+
+      <!-- Caretaker List -->
+      <div class="card">
+        <h2><i class="fas fa-list"></i> Caretaker List</h2>
+        <div id="caretakerList">
+          <p style="color: #718096; text-align: center; padding: 20px;">No caretakers added yet. Add your first caretaker above!</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Family Member View -->
+    <div id="familyMemberView" style="display: none;">
+      <!-- Add Family Member Form -->
+      <div class="card">
+        <h2><i class="fas fa-user-plus"></i> Add Family Member</h2>
+        <form id="familyMemberForm" onsubmit="handleFamilyMemberSubmit(event)">
+          <label for="familyName"><i class="fas fa-user"></i> Name</label>
+          <input type="text" id="familyName" placeholder="Enter family member name" required>
+
+          <label for="familyRelation"><i class="fas fa-users"></i> Relation</label>
+          <select id="familyRelation" required>
+            <option value="">Select relation</option>
+            <option value="Father">Father</option>
+            <option value="Mother">Mother</option>
+            <option value="Son">Son</option>
+            <option value="Daughter">Daughter</option>
+            <option value="Brother">Brother</option>
+            <option value="Sister">Sister</option>
+            <option value="Spouse">Spouse</option>
+            <option value="Other">Other</option>
+          </select>
+
+          <label for="familyLocation"><i class="fas fa-map-marker-alt"></i> Location (Optional)</label>
+          <input type="text" id="familyLocation" placeholder="Enter location">
+
+          <button type="submit" class="reminder-submit-btn">
+            <i class="fas fa-check-circle"></i> Add Family Member
+          </button>
+        </form>
+      </div>
+
+      <!-- Family Member List -->
+      <div class="card">
+        <h2><i class="fas fa-list"></i> Family Members</h2>
+        <div id="familyMemberList">
+          <p style="color: #718096; text-align: center; padding: 20px;">No family members added yet. Add your first family member above!</p>
+        </div>
+      </div>
+
+      <!-- Health Summary -->
+      <div class="card">
+        <h2><i class="fas fa-chart-line"></i> Health Summary (Last 7 Days)</h2>
+        <div id="healthSummary">
+          <p style="color: #718096; text-align: center; padding: 20px;">Health data will appear here once records are added.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Health Records View -->
+    <div id="healthRecordsView" style="display: none;">
+      
+      <!-- Tabs for different record types -->
+      <div class="card">
+        <div class="record-tabs">
+          <button class="record-tab active" onclick="showRecordTab('visits')"><i class="fas fa-stethoscope"></i> Doctor Visits</button>
+          <button class="record-tab" onclick="showRecordTab('prescriptions')"><i class="fas fa-prescription"></i> Prescriptions</button>
+          <button class="record-tab" onclick="showRecordTab('tests')"><i class="fas fa-vial"></i> Test Reports</button>
+        </div>
+
+        <!-- Doctor Visits Tab -->
+        <div id="visitsTab" class="record-tab-content active">
+          <h3><i class="fas fa-stethoscope"></i> Add Doctor Visit</h3>
+          <form id="doctorVisitForm" onsubmit="handleDoctorVisitSubmit(event)">
+            <label for="visitDate"><i class="fas fa-calendar"></i> Date</label>
+            <input type="date" id="visitDate" required>
+
+            <label for="visitTime"><i class="fas fa-clock"></i> Time (Optional)</label>
+            <input type="time" id="visitTime" placeholder="Enter appointment time">
+
+            <label for="doctorName"><i class="fas fa-user-md"></i> Doctor Name</label>
+            <input type="text" id="doctorName" placeholder="Enter doctor name" required>
+
+            <label for="visitReason"><i class="fas fa-question-circle"></i> Reason for Visit</label>
+            <input type="text" id="visitReason" placeholder="Enter reason" required>
+
+            <label for="visitNotes"><i class="fas fa-notes-medical"></i> Notes</label>
+            <textarea id="visitNotes" rows="3" placeholder="Enter any notes about the visit"></textarea>
+
+            <button type="submit" class="reminder-submit-btn">
+              <i class="fas fa-check-circle"></i> Add Visit
+            </button>
+          </form>
+
+          <h3 style="margin-top: 30px;"><i class="fas fa-history"></i> Visit History</h3>
+          <div id="doctorVisitsList">
+            <p style="color: #718096; text-align: center; padding: 20px;">No doctor visits recorded yet.</p>
+          </div>
+        </div>
+
+        <!-- Prescriptions Tab -->
+        <div id="prescriptionsTab" class="record-tab-content">
+          <h3><i class="fas fa-prescription"></i> Add Prescription</h3>
+          <form id="prescriptionForm" onsubmit="handlePrescriptionSubmit(event)">
+            <label for="prescriptionMedicine"><i class="fas fa-pills"></i> Medicine Name</label>
+            <input type="text" id="prescriptionMedicine" placeholder="Enter medicine name" required>
+
+            <label for="prescriptionDosage"><i class="fas fa-weight"></i> Dosage</label>
+            <input type="text" id="prescriptionDosage" placeholder="e.g., 500mg, 1 tablet" required>
+
+            <label for="prescriptionDuration"><i class="fas fa-calendar-day"></i> Duration</label>
+            <input type="text" id="prescriptionDuration" placeholder="e.g., 7 days, 2 weeks" required>
+
+            <label for="prescriptionDoctor"><i class="fas fa-user-md"></i> Prescribed By</label>
+            <input type="text" id="prescriptionDoctor" placeholder="Enter doctor name" required>
+
+            <label for="prescriptionPhoto"><i class="fas fa-image"></i> Upload Prescription Photo (Optional)</label>
+            <input type="file" id="prescriptionPhoto" accept="image/*" style="padding: 10px; border: 2px dashed #cbd5e0;">
+            <small style="color: #718096; display: block; margin-top: 8px;">📸 Tip: Upload a photo of your prescription for future reference</small>
+            <div id="prescriptionPhotoPreview" style="margin-top: 10px;"></div>
+
+            <button type="submit" class="reminder-submit-btn">
+              <i class="fas fa-check-circle"></i> Add Prescription
+            </button>
+          </form>
+
+          <h3 style="margin-top: 30px;"><i class="fas fa-history"></i> Prescription History</h3>
+          <div id="prescriptionsList">
+            <p style="color: #718096; text-align: center; padding: 20px;">No prescriptions recorded yet.</p>
+          </div>
+        </div>
+
+        <!-- Test Reports Tab -->
+        <div id="testsTab" class="record-tab-content">
+          <h3><i class="fas fa-vial"></i> Add Test Report</h3>
+          <form id="testReportForm" onsubmit="handleTestReportSubmit(event)">
+            <label for="testDate"><i class="fas fa-calendar"></i> Test Date</label>
+            <input type="date" id="testDate" required>
+
+            <label for="testType"><i class="fas fa-flask"></i> Test Type</label>
+            <select id="testType" required>
+              <option value="">Select test type</option>
+              <option value="Blood Test">Blood Test</option>
+              <option value="Sugar Test">Sugar Test</option>
+              <option value="BP Reading">BP Reading</option>
+              <option value="Other">Other</option>
+            </select>
+
+            <label for="testResult"><i class="fas fa-clipboard-check"></i> Result</label>
+            <input type="text" id="testResult" placeholder="Enter test result" required>
+
+            <label for="testNotes"><i class="fas fa-notes-medical"></i> Notes (Optional)</label>
+            <textarea id="testNotes" rows="3" placeholder="Enter any additional notes"></textarea>
+
+            <label for="testReportPhoto"><i class="fas fa-image"></i> Upload Test Report Photo (Optional)</label>
+            <input type="file" id="testReportPhoto" accept="image/*" style="padding: 10px; border: 2px dashed #cbd5e0;">
+            <small style="color: #718096; display: block; margin-top: 8px;">📸 Tip: Upload a photo of your test report for future reference</small>
+            <div id="testReportPhotoPreview" style="margin-top: 10px;"></div>
+
+            <button type="submit" class="reminder-submit-btn">
+              <i class="fas fa-check-circle"></i> Add Test Report
+            </button>
+          </form>
+
+          <h3 style="margin-top: 30px;"><i class="fas fa-history"></i> Test History</h3>
+          <div id="testReportsList">
+            <p style="color: #718096; text-align: center; padding: 20px;">No test reports recorded yet.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Timeline View -->
+      <div class="card">
+        <h2><i class="fas fa-timeline"></i> Health Timeline</h2>
+        <div id="healthTimeline">
+          <p style="color: #718096; text-align: center; padding: 20px;">Timeline will appear here once records are added.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="dashboard.js"></script>
+
+</body>
+</html>
