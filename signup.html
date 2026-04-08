@@ -1,238 +1,103 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Sign Up – Healing Reminder</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<style>
-    * {
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
-    }
-    body {
-        margin: 0;
-        font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        height: 100vh;
-        position: relative;
-        overflow: hidden;
-         background: url("hospital.jpg") no-repeat center center / cover;
-
-    }
-    body::before {
-        content: '';
-        position: absolute;
-        width: 200%;
-        height: 200%;
-        background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
-        background-size: 50px 50px;
-        animation: move 20s linear infinite;
-    }
-    @keyframes move {
-        0% { transform: translate(0, 0); }
-        100% { transform: translate(50px, 50px); }
-    }
-    .card {
-        background: rgba(255, 255, 255, 0.95);
-        -webkit-backdrop-filter: blur(10px);
-        backdrop-filter: blur(10px);
-        padding: 40px;
-        border-radius: 20px;
-        width: 420px;
-        box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-        position: relative;
-        z-index: 1;
-        transition: transform 0.3s ease;
-    }
-    .card:hover {
-        transform: translateY(-4px);
-    }
-    h2 {
-        text-align: center;
-        margin-bottom: 28px;
-        color: #2d3748;
-        font-weight: 700;
-        font-size: 28px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 12px;
-    }
-    h2 i {
-        color: #667eea;
-    }
-    label {
-        font-size: 14px;
-        color: #4a5568;
-        font-weight: 500;
-        margin-bottom: 8px;
-        display: block;
-    }
-    input, select {
-        width: 100%;
-        padding: 14px 16px;
-        margin: 0 0 20px 0;
-        border-radius: 12px;
-        border: 2px solid #e2e8f0;
-        font-size: 14px;
-        font-family: 'Inter', sans-serif;
-        transition: all 0.3s ease;
-    }
-    input:focus, select:focus {
-        outline: none;
-        border-color: #667eea;
-        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
-    }
-    .btn {
-        width: 100%;
-        padding: 14px;
-        border-radius: 12px;
-        border: none;
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        color: white;
-        font-size: 16px;
-        font-weight: 600;
-        cursor: pointer;
-        margin-top: 8px;
-        transition: all 0.3s ease;
-        box-shadow: 0 4px 16px rgba(102, 126, 234, 0.4);
-    }
-    .btn:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 6px 24px rgba(102, 126, 234, 0.5);
-    }
-    .btn:active {
-        transform: translateY(0);
-    }
-    .alt {
-        margin-top: 16px;
-        text-align: center;
-        font-size: 14px;
-        color: #718096;
-    }
-    .alt a {
-        color: #667eea;
-        text-decoration: none;
-        font-weight: 600;
-        transition: all 0.3s ease;
-    }
-    .alt a:hover {
-        color: #764ba2;
-        text-decoration: underline;
-    }
-    .error-message {
-        color: #e53e3e;
-        background: #fed7d7;
-        padding: 10px;
-        border-radius: 8px;
-        margin-top: 10px;
-    }
-    .success-message {
-        color: #22543d;
-        background: #c6f6d5;
-        padding: 10px;
-        border-radius: 8px;
-        margin-top: 10px;
-    }
-    .btn:disabled {
-        opacity: 0.6;
-        cursor: not-allowed;
-    }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - Medication Reminder</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+        .container { background: white; padding: 2rem; border-radius: 20px; box-shadow: 0 20px 40px rgba(0,0,0,0.1); max-width: 400px; width: 90%; }
+        h2 { text-align: center; margin-bottom: 2rem; color: #333; }
+        .form-group { margin-bottom: 1.5rem; }
+        label { display: block; margin-bottom: 0.5rem; color: #555; font-weight: 500; }
+        input, select { width: 100%; padding: 12px; border: 2px solid #eee; border-radius: 10px; font-size: 16px; transition: border-color 0.3s; }
+        input:focus, select:focus { outline: none; border-color: #f5576c; }
+        button { width: 100%; padding: 14px; background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; border: none; border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer; transition: transform 0.2s; }
+        button:hover { transform: translateY(-2px); }
+        button:disabled { opacity: 0.7; cursor: not-allowed; transform: none; }
+        .success { color: #27ae60; text-align: center; margin-top: 1rem; padding: 10px; background: #d5f4e6; border-radius: 5px; display: none; }
+        .error { color: #e74c3c; text-align: center; margin-top: 1rem; padding: 10px; background: #fadbd8; border-radius: 5px; display: none; }
+        .role-group { display: flex; gap: 1rem; margin-bottom: 1.5rem; }
+        .role-btn { flex: 1; padding: 12px; border: 2px solid #eee; background: white; border-radius: 10px; cursor: pointer; transition: all 0.3s; font-weight: 500; }
+        .role-btn.active, .role-btn:hover { border-color: #f5576c; background: #fff5f7; }
+        .login-link { text-align: center; margin-top: 1.5rem; }
+        .login-link a { color: #f5576c; text-decoration: none; }
+    </style>
 </head>
 <body>
+    <div class="container">
+        <h2><i class="fas fa-user-plus"></i> Sign Up (Demo)</h2>
+        <form id="signupForm">
+            <div class="form-group">
+                <label for="name">Name</label>
+                <input type="text" id="name" required>
+            </div>
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" required minlength="6">
+            </div>
+            <div class="role-group">
+                <div class="role-btn active" data-role="Patient">Patient</div>
+                <div class="role-btn" data-role="Caretaker">Caretaker</div>
+                <div class="role-btn" data-role="Family Member">Family</div>
+            </div>
+            <button type="submit" id="signupBtn">Sign Up</button>
+        </form>
+        <div id="successMsg" class="success"></div>
+        <div id="errorMsg" class="error"></div>
+        <div class="login-link">
+            Have account? <a href="login.html">Login</a>
+        </div>
+    </div>
 
-<script>
-async function handleSignup(event) {
-    event.preventDefault();
-    
-    const name = document.getElementById('signupName').value.trim();
-    const email = document.getElementById('signupEmail').value.trim();
-    const password = document.getElementById('signupPassword').value;
-    const user_type = document.getElementById('signupUserType').value;
-    
-    const messageDiv = document.getElementById('signupMessage');
-    const submitBtn = event.target.querySelector('button[type="submit"]');
-    const btnText = document.getElementById('signupBtnText');
-    
-    // Clear previous messages
-    messageDiv.innerHTML = '';
-    messageDiv.className = '';
-    
-    // Disable button
-    submitBtn.disabled = true;
-    btnText.textContent = 'Signing Up...';
-    
-    try {
-        const response = await fetch('http://localhost:3000/api/users/signup', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ name, email, password, user_type })
+    <script type="module">
+        import { mockSignup } from './firebase-demo.js';
+
+        const form = document.getElementById('signupForm');
+        const successMsg = document.getElementById('successMsg');
+        const errorMsg = document.getElementById('errorMsg');
+        const signupBtn = document.getElementById('signupBtn');
+        const roleBtns = document.querySelectorAll('.role-btn');
+        let selectedRole = 'Patient';
+
+        roleBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                roleBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                selectedRole = btn.dataset.role;
+            });
         });
-        
-        const data = await response.json();
-        
-        if (response.ok) {
-            messageDiv.className = 'success-message';
-            messageDiv.innerHTML = '✓ Account created successfully! Redirecting to login...';
-            
-            // Redirect to login after 2 seconds
-            setTimeout(() => {
-                window.location.href = 'login.html';
-            }, 2000);
-        } else {
-            messageDiv.className = 'error-message';
-            messageDiv.innerHTML = '✗ ' + (data.error || 'Signup failed. Please try again.');
-            submitBtn.disabled = false;
-            btnText.textContent = 'Sign Up';
-        }
-    } catch (error) {
-        messageDiv.className = 'error-message';
-        messageDiv.innerHTML = '✗ Connection error. Please check if the server is running.';
-        submitBtn.disabled = false;
-        btnText.textContent = 'Sign Up';
-    }
-}
-</script>
 
-<div class="card">
-    <h2><i class="fas fa-user-plus"></i> Join the Healing</h2>
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
 
-    <form id="signupForm" onsubmit="handleSignup(event)">
-        <label for="signupName">Name</label>
-        <input type="text" id="signupName" placeholder="Enter your name" required>
+            signupBtn.disabled = true;
+            signupBtn.textContent = 'Creating...';
+            errorMsg.style.display = successMsg.style.display = 'none';
 
-        <label for="signupEmail">Email</label>
-        <input type="email" id="signupEmail" placeholder="Enter your email" required>
-
-        <label for="signupPassword">Password</label>
-        <input type="password" id="signupPassword" placeholder="Create a password" required minlength="6">
-
-        <label for="signupUserType">Select Your Role</label>
-        <select id="signupUserType" required>
-            <option value="">Choose your role...</option>
-            <option value="Patient">Patient/User - Manage your health records</option>
-            <option value="Caretaker">Caretaker - Provide care and monitoring</option>
-            <option value="Family Member">Family Member - View shared health data</option>
-        </select>
-
-        <button type="submit" class="btn">
-            <span id="signupBtnText">Sign Up</span>
-        </button>
-        
-        <div id="signupMessage" style="margin-top: 12px; text-align: center; font-size: 13px;"></div>
-    </form>
-
-    <div class="alt">Already have an account? <a href="login.html">Login</a></div>
-</div>
-
+            try {
+                const result = await mockSignup(email, password, name, selectedRole);
+                successMsg.textContent = result.message;
+                successMsg.style.display = 'block';
+                setTimeout(() => window.location.href = 'login.html', 2000);
+            } catch (error) {
+                errorMsg.textContent = error.message;
+                errorMsg.style.display = 'block';
+            } finally {
+                signupBtn.disabled = false;
+                signupBtn.textContent = 'Sign Up';
+            }
+        });
+    </script>
 </body>
 </html>
+

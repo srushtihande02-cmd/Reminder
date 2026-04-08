@@ -1,0 +1,27 @@
+type User @table {
+  displayName: String!
+  email: String
+  photoUrl: String
+  createdAt: Timestamp!
+}
+
+type Category @table {
+  user: User!
+  name: String!
+  description: String
+  color: String
+  createdAt: Timestamp!
+}
+
+type Reminder @table {
+  user: User!
+  category: Category
+  title: String!
+  description: String
+  dueDate: Date!
+  dueTime: Timestamp
+  priority: String
+  notificationPreference: String
+  isCompleted: Boolean!
+  createdAt: Timestamp!
+}
